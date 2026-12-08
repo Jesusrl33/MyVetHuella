@@ -1,0 +1,15 @@
+digraph CU {
+  rankdir=LR; graph [fontname="Arial", bgcolor="white", pad=0.3, nodesep=0.25, ranksep=1.6, splines=true]; node [fontname="Arial", fontsize=10]; edge [color="#6B4FB5", arrowhead=none];
+  node [shape=box, style="filled,rounded", fillcolor="#E9E2F7", color="#6B4FB5", fontsize=12]; Cliente; Empleado; Jefe;
+  node [shape=ellipse, style=filled, fillcolor="white", color="#6B4FB5", fontsize=10];
+  subgraph cluster_s { label="MyVetHuella"; fontname="Arial"; color="#999999"; style=rounded;
+    cu0 [label="Iniciar y cerrar sesión"]; cu1 [label="Personalizar ajustes\n(tema, color, botones)"];
+    c1 [label="Gestionar mis mascotas\n(alta, edición, baja)"]; c2 [label="Consultar disponibilidad"]; c3 [label="Solicitar cita"]; c4 [label="Gestionar mis citas\n(cancelar, eliminar)"]; c5 [label="Ver historial y resúmenes"]; c6 [label="Ver datos de la clínica\ny llamar a urgencias"];
+    e1 [label="Gestionar agenda\n(confirmar, completar, cancelar)"]; e2 [label="Escribir resumen de visita"]; e3 [label="Consultar usuarios y mascotas"]; e4 [label="Registrar mascotas\ny vacunación"];
+    j1 [label="Ver actividad global\nde citas"]; j2 [label="Gestionar plantilla\ny turnos"]; j3 [label="Planificar descansos"]; j4 [label="Consultar servicios\ny tarifas"]; j5 [label="Actuar también\ncomo empleado"];
+  }
+  Cliente -> cu0; Empleado -> cu0; Jefe -> cu0; Cliente -> cu1; Empleado -> cu1; Jefe -> cu1;
+  Cliente -> c1; Cliente -> c2; Cliente -> c3; Cliente -> c4; Cliente -> c5; Cliente -> c6;
+  Empleado -> e1; Empleado -> e3; Empleado -> e4; e1 -> e2 [style=dashed, arrowhead=vee, label="«incluye»", fontsize=9, fontname="Arial"];
+  Jefe -> j1; Jefe -> j2; Jefe -> j3; Jefe -> j4; Jefe -> j5; j5 -> e1 [style=dashed, arrowhead=vee, label="«extiende»", fontsize=9, fontname="Arial"];
+}

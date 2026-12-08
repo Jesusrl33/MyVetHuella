@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MyVetHuella — Panel de gestión</title>
+  <script src="/js/tema.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="dashboard-page">
+  <header class="topbar">
+    <div>
+      <h1 class="marca"><svg class="icono" aria-hidden="true"><use href="#i-paw"/></svg>MyVetHuella</h1>
+      <p id="infoUsuario" class="subtitle"></p>
+    </div>
+    <div class="topbar-actions">
+      <div class="reloj-box" aria-live="off"><span id="fechaLocal"></span><strong id="horaLocal"></strong></div>
+      <button type="button" id="btnAjustes" class="btn-secundario" aria-label="Ajustes"><svg class="icono" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+      <button type="button" id="btnTema" class="btn-secundario">Modo oscuro</button>
+      <button type="button" id="btnLogout" class="btn-secundario" aria-label="Cerrar sesión"><svg class="icono" aria-hidden="true"><use href="#i-logout"/></svg><span>Cerrar sesión</span></button>
+    </div>
+  </header>
+
+  <main class="dashboard-layout">
+    <aside class="panel sidebar-panel">
+      <nav aria-label="Menú de rol"><ul id="menuRol" class="menu-lista"></ul></nav>
+      <div id="bloqueModoEmpleadoJefe" class="modo-empleado-box" hidden>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="checkModoEmpleado" />
+          <span>Actuar también como empleado</span>
+        </label>
+        <p class="helper-text">Activa la agenda y los pacientes en tu menú.</p>
+      </div>
+    </aside>
+
+    <section class="contenido-principal">
+      <!-- INICIOS (menú rápido de cada rol) -->
+      <section class="panel" id="secJefeInicio" hidden><div id="inicioJefe" class="contenido-seccion"></div></section>
+      <section class="panel" id="secEmpleadoInicio" hidden><div id="inicioEmpleado" class="contenido-seccion"></div></section>
+
+      <!-- JEFE: sin datos personales de clientes -->
+      <section class="panel" id="secJefeCitas" hidden>
+        <h2>Actividad de citas</h2>
+        <div id="resumenCitasJefe" class="stats-grid contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secJefePlantilla" hidden>
+        <h2>Plantilla y turnos</h2>
+        <div id="resumenPlantillaJefe" class="contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secJefeCalendario" hidden>
+        <h2>Agenda del equipo (descansos)</h2>
+        <div class="barra-semana">
+          <button type="button" id="btnSemAnt" aria-label="Semana anterior"><svg class="icono" aria-hidden="true"><use href="#i-back"/></svg></button>
+          <strong id="rangoCalendario"></strong>
+          <button type="button" id="btnSemSig" aria-label="Semana siguiente"><svg class="icono" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" id="btnSemHoy">Hoy</button>
+        </div>
+        <p class="helper-text">Toca una casilla para cambiar entre «Trabaja» y «Descanso».</p>
+        <div id="calendarioJefe" class="contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secJefeServicios" hidden>
+        <h2>Servicios y tarifas</h2>
+        <div id="resumenServiciosJefe" class="contenido-seccion"></div>
+      </section>
+
+      <!-- EMPLEADO (y jefe con modo empleado) -->
+      <section class="panel" id="secEmpleadoAgenda" hidden>
+        <h2>Agenda de citas</h2>
+        <div id="listaCitasEmpleado" class="contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secEmpleadoPacientes" hidden>
+        <h2>Usuarios</h2>
+        <div id="listaMascotasEmpleado" class="contenido-seccion"></div>
+      </section>
+
+      <section class="panel" id="secEmpleadoMascotas" hidden>
+        <h2>Mascotas</h2>
+        <div id="listaTodasMascotas" class="contenido-seccion"></div>
+      </section>
+
+      <!-- CLIENTE -->
+      <section class="panel" id="secClienteInicio" hidden>
+        <div id="inicioCliente" class="contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secClienteVisitas" hidden>
+        <h2>Visitas</h2>
+        <div id="visitasCliente" class="contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secClienteCitas" hidden>
+        <h2>Mis citas</h2>
+        <div id="citasCliente" class="contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secClienteMascotas" hidden>
+        <h2>Mis mascotas</h2>
+        <div id="listaMascotasCliente" class="contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secClienteDisponibilidad" hidden>
+        <h2>Disponibilidad</h2>
+        <label for="fechaDisp">Día a consultar</label>
+        <input type="date" id="fechaDisp" />
+        <p class="helper-text">Toca una franja libre para reservarla.</p>
+        <div id="disponibilidadCliente" class="franjas contenido-seccion"></div>
+      </section>
+      <section class="panel" id="secClienteNuevaCita" hidden>
+        <h2>Solicitar cita</h2>
+        <form id="formNuevaCita" novalidate>
+          <label for="selectMascota">Mascota</label>
+          <select id="selectMascota" required></select>
+          <label for="selectServicio">Servicio</label>
+          <select id="selectServicio" required></select>
+          <label for="tipoCita">Tipo de consulta</label>
+          <select id="tipoCita"><option value="salud">Salud</option><option value="conducta">Seguimiento / conducta</option><option value="nutricion">Nutrición</option><option value="emergencia">Emergencia</option></select>
+          <label for="fechaCita">Fecha</label>
+          <input type="date" id="fechaCita" required />
+          <label for="horaCita">Hora</label>
+          <select id="horaCita" required></select>
+          <label for="notasCita">Notas</label>
+          <input type="text" id="notasCita" maxlength="200" placeholder="Motivo de la consulta..." />
+          <button type="submit" id="btnReservar" class="btn-primary">Reservar cita</button>
+        </form>
+        <p id="msgCita" class="mensaje" role="alert"></p>
+      </section>
+
+      <section class="panel" id="secClienteClinica" hidden>
+        <h2>Mi clínica</h2>
+        <div id="datosClinica" class="contenido-seccion"></div>
+      </section>
+
+      <!-- AJUSTES (todos los roles) -->
+      <section class="panel" id="secAjustes" hidden>
+        <h2>Ajustes personales</h2>
+        <div id="cuentaAjustes" class="cuenta"></div>
+
+        <h3 class="ajuste-titulo">Tema</h3>
+        <div class="segmentos" role="group" aria-label="Tema">
+          <button type="button" data-tema="light"><svg class="icono" aria-hidden="true"><use href="#i-sun"/></svg>Claro</button>
+          <button type="button" data-tema="dark"><svg class="icono" aria-hidden="true"><use href="#i-moon"/></svg>Oscuro</button>
+          <button type="button" data-tema="auto"><svg class="icono" aria-hidden="true"><use href="#i-auto"/></svg>Automático</button>
+        </div>
+
+        <h3 class="ajuste-titulo">Color de la app</h3>
+        <div class="paleta">
+          <div id="paletaAcentos" class="paleta-colores" role="group" aria-label="Colores"></div>
+          <label class="color-libre">Personalizado <input type="color" id="acentoPersonalizado" /></label>
+        </div>
+
+        <h3 class="ajuste-titulo">Tamaño de los botones</h3>
+        <div class="segmentos" role="group" aria-label="Tamaño de botones">
+          <button type="button" data-botones="compacto">Compacto</button>
+          <button type="button" data-botones="normal">Normal</button>
+          <button type="button" data-botones="grande">Grande</button>
+        </div>
+
+        <h3 class="ajuste-titulo">Vista previa</h3>
+        <div class="previa"><button type="button" class="btn-primary">Botón principal</button><button type="button" class="btn-secundario">Secundario</button><span class="badge-libre">Etiqueta</span></div>
+
+        <button type="button" id="btnResetAjustes" class="btn-secundario ajuste-reset">Restablecer ajustes</button>
+        <p class="helper-text">Los ajustes se guardan en este dispositivo.</p>
+      </section>
+    </section>
+  </main>
+
+  <!-- Barra inferior flotante de 3 botones (solo móvil; app.js la rellena según el rol) -->
+  <nav class="barra-inferior" id="barraInferior" aria-label="Navegación principal"></nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>
